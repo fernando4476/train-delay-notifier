@@ -1,10 +1,14 @@
+import os
+
+from dotenv import load_dotenv
 from sqlalchemy import create_engine, Column, Integer, Text, DateTime
 from sqlalchemy.orm import declarative_base
 
+load_dotenv()
 
-engine = create_engine("sqlite:///train_notifier.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///train_notifier.db")
+engine = create_engine(DATABASE_URL)
 Base = declarative_base()
-
 
 class DelayEvent(Base):
     __tablename__ = "delay_events"
