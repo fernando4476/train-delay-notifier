@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 
 from db import Base, engine
 from fetch_train_info import fetch_train_info, find_delays, parse_lines
@@ -39,6 +40,13 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan)
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
 
 @app.get("/delays")
 def get_delays():
@@ -57,6 +65,7 @@ def get_lines():
         raise HTTPException(status_code=503, detail="Service Unavailable: Unable to fetch train information.")
     return lines
 
+
 @app.get("/history")
 def get_history():
-    return recent_events() 
+    return recent_events()
