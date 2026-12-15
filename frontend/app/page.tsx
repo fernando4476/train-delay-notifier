@@ -25,9 +25,11 @@ export default function Home() {
     <main>
       <h1>Tokyo Train Status</h1>
       {lines.map((l) => (
-        <p key={l.line}>
-          {l.line}: {l.status}
-        </p>
+        <div key = {l.line} className="flex justify-between items-center border-b p-3">
+          <span className="font-semibold">{l.line}</span>
+          <span className="">{}</span>
+            {l.status}
+        </div>
       ))}
     </main>
   );
