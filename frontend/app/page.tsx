@@ -1,7 +1,8 @@
-"use client";
+"use client"; // browser component: allows state, effects, timers
 
 import { useEffect, useState } from "react";
 
+// Shape of one row from /lines
 type Line = {
   line: string;
   disrupted: boolean;
@@ -9,6 +10,7 @@ type Line = {
   message: string;
 };
 
+// Shape of one row from /history (times are UTC strings; ended_at is null while ongoing)
 type DelayEvent = {
   line: string;
   status: string;
@@ -18,6 +20,7 @@ type DelayEvent = {
   ongoing: boolean;
 };
 
+// Fetch helpers: throw on a bad status so .catch() handles it
 async function fetchLines(): Promise<Line[]> {
   const res = await fetch("http://localhost:8000/lines");
   if (!res.ok) {
@@ -34,6 +37,7 @@ async function fetchHistory(): Promise<DelayEvent[]> {
   return res.json();
 }
 
+// UTC string → readable Tokyo time, e.g. "Dec 16, 02:38 PM"
 function formatTokyo(iso: string): string {
   return new Date(iso).toLocaleString("en-US", {
     timeZone: "Asia/Tokyo",
@@ -49,6 +53,7 @@ export default function Home() {
   const [history, setHistory] = useState<DelayEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  // Load both lists now, then every 60s; stop the timer when the page closes
   useEffect(() => {
     const load = () => {
       Promise.all([fetchLines(), fetchHistory()])
@@ -66,34 +71,53 @@ export default function Home() {
   }, []);
 
   return (
-    <main>
-      <h1>Tokyo Train Status</h1>
-      {error && <p className="text-red-600">{error}</p>}
+    // Centered column, max ~670px wide
+    <main className="mx-auto max-w-2xl p-6">
+      <header className="mb-6 text-3xl text-center font-bold">
+        <h1>Tokyo Train Status</h1>
+      </header>
 
-      {lines.map((l) => (
-        <div key={l.line} className="border-b p-3">
-          <div className="flex justify-between items-center">
-            <span className="font-semibold">{l.line}</span>
-            <span className={`rounded-full px-3 py-1 text-sm ${l.disrupted ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
-              {l.status}
-            </span>
-          </div>
-          {l.disrupted && <p className="mt-2 text-sm text-gray-500">{l.message}</p>}
-        </div>
-      ))}
+      {error && <p className="mb-6 text-red-600">{error}</p>}
 
-      <h2 className="text-xl font-bold mt-8 mb-3">Recent disruptions</h2>
-      {history.map((e) => (
-        <div key={e.line + e.started_at} className="border-b p-3">
-          <div className="flex justify-between items-center">
-            <span className="font-semibold">{e.line}</span>
-            <span>{e.status}</span>
-          </div>
-          <p className="mt-1 text-sm text-gray-500">
-            Started {formatTokyo(e.started_at)} · {e.ongoing ? "Ongoing" : "Ended " + formatTokyo(e.ended_at!)}
-          </p>
+      {/* Lines: label, then a card holding one row per line */}
+      <section className="mb-8">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">Lines</h2>
+        <div className="rounded-xl border border-gray-700">
+          {lines.map((l) => (
+            // last:border-b-0 = no divider under the last row (the card's border is already there)
+            <div key={l.line} className="border-b border-gray-700 p-3 last:border-b-0">
+              {/* flex = name and badge side by side */}
+              <div className="flex justify-between items-center">
+                <span className="font-semibold">{l.line}</span>
+                <span className={`rounded-full px-3 py-1 text-sm ${l.disrupted ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
+                  {l.status}
+                </span>
+              </div>
+              {/* Message only for disrupted lines */}
+              {l.disrupted && <p className="mt-2 text-sm text-gray-500">{l.message}</p>}
+            </div>
+          ))}
         </div>
-      ))}
+      </section>
+
+      {/* History: past and current disruptions */}
+      <section>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">Recent disruptions</h2>
+        <div className="rounded-xl border border-gray-700">
+          {history.map((e) => (
+            // A line can appear more than once, so key = line + start time
+            <div key={e.line + e.started_at} className="border-b border-gray-700 p-3 last:border-b-0">
+              <div className="flex justify-between items-center">
+                <span className="font-semibold">{e.line}</span>
+                <span>{e.status}</span>
+              </div>
+              <p className="mt-1 text-sm text-gray-500">
+                Started {formatTokyo(e.started_at)} · {e.ongoing ? "Ongoing" : "Ended " + formatTokyo(e.ended_at!)}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
