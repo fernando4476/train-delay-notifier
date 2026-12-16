@@ -34,6 +34,16 @@ async function fetchHistory(): Promise<DelayEvent[]> {
   return res.json();
 }
 
+function formatTokyo(iso: string): string {
+  return new Date(iso).toLocaleString("en-US", {
+    timeZone: "Asia/Tokyo",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default function Home() {
   const [lines, setLines] = useState<Line[]>([]);
   const [history, setHistory] = useState<DelayEvent[]>([]);
@@ -59,6 +69,7 @@ export default function Home() {
     <main>
       <h1>Tokyo Train Status</h1>
       {error && <p className="text-red-600">{error}</p>}
+
       {lines.map((l) => (
         <div key={l.line} className="border-b p-3">
           <div className="flex justify-between items-center">
@@ -68,6 +79,19 @@ export default function Home() {
             </span>
           </div>
           {l.disrupted && <p className="mt-2 text-sm text-gray-500">{l.message}</p>}
+        </div>
+      ))}
+
+      <h2 className="text-xl font-bold mt-8 mb-3">Recent disruptions</h2>
+      {history.map((e) => (
+        <div key={e.line + e.started_at} className="border-b p-3">
+          <div className="flex justify-between items-center">
+            <span className="font-semibold">{e.line}</span>
+            <span>{e.status}</span>
+          </div>
+          <p className="mt-1 text-sm text-gray-500">
+            Started {formatTokyo(e.started_at)} · {e.ongoing ? "Ongoing" : "Ended " + formatTokyo(e.ended_at!)}
+          </p>
         </div>
       ))}
     </main>
