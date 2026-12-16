@@ -21,14 +21,21 @@ export default function Home() {
   const [lines, setLines] = useState<Line[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    fetchLines()
-      .then((data) => {
-        setLines(data);
-        setError(null);
-      })
-      .catch(() => setError("Can't reach the train data. Is the backend running?"));
+    useEffect(() => {
+    const load = () => {
+      fetchLines()
+        .then((data) => {
+          setLines(data);
+          setError(null);
+        })
+        .catch(() => setError("Can't reach the train data. Is the backend running?"));
+    };
+
+    load();
+    const id = setInterval(load, 60000);
+    return () => clearInterval(id);
   }, []);
+
 
   return (
     <main>
