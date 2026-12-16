@@ -37,16 +37,19 @@ export default function Home() {
   }, []);
 
 
-  return (
+    return (
     <main>
       <h1>Tokyo Train Status</h1>
       {error && <p className="text-red-600">{error}</p>}
       {lines.map((l) => (
-        <div key={l.line} className="flex justify-between items-center border-b p-3">
-          <span className="font-semibold">{l.line}</span>
-          <span className={`rounded-full px-3 py-1 text-sm ${l.disrupted ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
-            {l.status}
-          </span>
+        <div key={l.line} className="border-b p-3">
+          <div className="flex justify-between items-center">
+            <span className="font-semibold">{l.line}</span>
+            <span className={`rounded-full px-3 py-1 text-sm ${l.disrupted ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
+              {l.status}
+            </span>
+          </div>
+          {l.disrupted && <p className="mt-2 text-sm text-gray-500">{l.message}</p>}
         </div>
       ))}
     </main>
