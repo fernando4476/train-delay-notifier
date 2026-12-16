@@ -9,6 +9,15 @@ type Line = {
   message: string;
 };
 
+type DelayEvent = {
+  line: string;
+  status: string;
+  message: string;
+  started_at: string;
+  ended_at: string | null;
+  ongoing: boolean;
+};
+
 async function fetchLines(): Promise<Line[]> {
   const res = await fetch("http://localhost:8000/lines");
   if (!res.ok) {
@@ -17,15 +26,25 @@ async function fetchLines(): Promise<Line[]> {
   return res.json();
 }
 
+async function fetchHistory(): Promise<DelayEvent[]> {
+  const res = await fetch("http://localhost:8000/history");
+  if (!res.ok) {
+    throw new Error("Bad response from server");
+  }
+  return res.json();
+}
+
 export default function Home() {
   const [lines, setLines] = useState<Line[]>([]);
+  const [history, setHistory] = useState<DelayEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
+  useEffect(() => {
     const load = () => {
-      fetchLines()
-        .then((data) => {
-          setLines(data);
+      Promise.all([fetchLines(), fetchHistory()])
+        .then(([linesData, historyData]) => {
+          setLines(linesData);
+          setHistory(historyData);
           setError(null);
         })
         .catch(() => setError("Can't reach the train data. Is the backend running?"));
@@ -36,8 +55,7 @@ export default function Home() {
     return () => clearInterval(id);
   }, []);
 
-
-    return (
+  return (
     <main>
       <h1>Tokyo Train Status</h1>
       {error && <p className="text-red-600">{error}</p>}
