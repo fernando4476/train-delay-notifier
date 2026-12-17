@@ -70,6 +70,9 @@ export default function Home() {
     return () => clearInterval(id);
   }, []);
 
+  // Derived value: recalculated from lines on every render, so no extra state needed
+  const disruptedCount = lines.filter((l) => l.disrupted).length;
+
   return (
     // Centered column, max ~670px wide
     <main className="mx-auto max-w-2xl p-6">
@@ -78,6 +81,11 @@ export default function Home() {
       </header>
 
       {error && <p className="mb-6 text-red-600">{error}</p>}
+
+      {/* Summary banner: red if any line is disrupted, green otherwise */}
+      <div className={`mb-6 rounded-xl p-4 font-semibold ${disruptedCount > 0 ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
+        {disruptedCount > 0 ? disruptedCount + " lines disrupted" : "All lines running normally"} 
+      </div>
 
       {/* Lines: label, then a card holding one row per line */}
       <section className="mb-8">
