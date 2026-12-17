@@ -84,7 +84,8 @@ export default function Home() {
 
       {/* Summary banner: red if any line is disrupted, green otherwise */}
       <div className={`mb-6 rounded-xl p-4 font-semibold ${disruptedCount > 0 ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
-        {disruptedCount > 0 ? disruptedCount + " lines disrupted" : "All lines running normally"} 
+        {disruptedCount > 0 ? disruptedCount + (disruptedCount === 1 ? " line" : " lines") + " disrupted" : "All lines running normally"} 
+        
       </div>
 
       {/* Lines: label, then a card holding one row per line */}
