@@ -72,6 +72,7 @@ export default function Home() {
 
   // Derived value: recalculated from lines on every render, so no extra state needed
   const disruptedCount = lines.filter((l) => l.disrupted).length;
+    const sortedLines = [...lines].sort((a, b) => Number(b.disrupted) - Number(a.disrupted));
 
   return (
     // Centered column, max ~670px wide
@@ -92,7 +93,7 @@ export default function Home() {
       <section className="mb-8">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-400">Lines</h2>
         <div className="rounded-xl border border-gray-700">
-          {lines.map((l) => (
+          {sortedLines.map((l) => (
             // last:border-b-0 = no divider under the last row (the card's border is already there)
             <div key={l.line} className="border-b border-gray-700 p-3 last:border-b-0">
               {/* flex = name and badge side by side */}
