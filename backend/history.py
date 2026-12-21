@@ -64,3 +64,4 @@ if __name__ == "__main__":
     fake = [{"line": "Chiyoda", "status": "Delay", "message": "Test delay"}]
     record_delays(fake)
     record_delays([])
+
