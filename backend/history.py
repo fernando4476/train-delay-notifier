@@ -21,6 +21,7 @@ def record_delays(delays):
                     status=d["status"],
                     message=d["message"],
                     started_at=now,
+                    last_seen_at = now,
                 )
                 session.add(new_event)
 
@@ -30,8 +31,10 @@ def record_delays(delays):
             current_lines.append(d["line"])
 
         for event in open_events:
-            if event.line not in current_lines:
-                event.ended_at = now
+            if event.line in current_lines:
+                event.last_seen_at = now                 # still delayed: we just saw it
+            else:
+                event.ended_at = event.last_seen_at      # cleared: it ended when we last saw it
 
         session.commit()
 

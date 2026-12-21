@@ -19,6 +19,7 @@ class DelayEvent(Base):
     message = Column(Text)
     started_at = Column(DateTime(timezone=True))
     ended_at = Column(DateTime(timezone=True), nullable=True)
+    last_seen_at = Column(DateTime(timezone = True))
 
 
 if __name__ == "__main__":
