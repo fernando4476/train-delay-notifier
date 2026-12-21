@@ -52,6 +52,7 @@ export default function Home() {
   const [lines, setLines] = useState<Line[]>([]);
   const [history, setHistory] = useState<DelayEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null); // null until the first successful load
 
   // Load both lists now, then every 60s; stop the timer when the page closes
   useEffect(() => {
@@ -60,6 +61,7 @@ export default function Home() {
         .then(([linesData, historyData]) => {
           setLines(linesData);
           setHistory(historyData);
+          setLastUpdated(new Date()); // record when this successful load happened
           setError(null);
         })
         .catch(() => setError("Can't reach the train data. Is the backend running?"));
@@ -70,23 +72,28 @@ export default function Home() {
     return () => clearInterval(id);
   }, []);
 
-  // Derived value: recalculated from lines on every render, so no extra state needed
+  // Derived values: recalculated from lines on every render, so no extra state needed
   const disruptedCount = lines.filter((l) => l.disrupted).length;
-    const sortedLines = [...lines].sort((a, b) => Number(b.disrupted) - Number(a.disrupted));
+  const sortedLines = [...lines].sort((a, b) => Number(b.disrupted) - Number(a.disrupted)); // disrupted first
 
   return (
     // Centered column, max ~670px wide
     <main className="mx-auto max-w-2xl p-6">
       <header className="mb-6 text-3xl text-center font-bold">
         <h1>Tokyo Train Status</h1>
+        {/* Only show once we have a time; override the header's big bold text */}
+        {lastUpdated && (
+          <p className="text-sm font-normal text-gray-400">
+            Updated {lastUpdated.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
+          </p>
+        )}
       </header>
 
       {error && <p className="mb-6 text-red-600">{error}</p>}
 
       {/* Summary banner: red if any line is disrupted, green otherwise */}
       <div className={`mb-6 rounded-xl p-4 font-semibold ${disruptedCount > 0 ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"}`}>
-        {disruptedCount > 0 ? disruptedCount + (disruptedCount === 1 ? " line" : " lines") + " disrupted" : "All lines running normally"} 
-        
+        {disruptedCount > 0 ? disruptedCount + (disruptedCount === 1 ? " line" : " lines") + " disrupted" : "All lines running normally"}
       </div>
 
       {/* Lines: label, then a card holding one row per line */}
