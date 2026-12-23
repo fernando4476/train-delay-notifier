@@ -40,9 +40,13 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan)
 
+# Frontend addresses allowed to call this API, comma-separated.
+# Defaults to local dev; set CORS_ORIGINS on the server when deployed.
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=CORS_ORIGINS,
     allow_methods=["GET"],
     allow_headers=["*"],
 )
