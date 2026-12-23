@@ -20,9 +20,12 @@ type DelayEvent = {
   ongoing: boolean;
 };
 
+// Backend address: set NEXT_PUBLIC_API_URL when deployed; falls back to local
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
 // Fetch helpers: throw on a bad status so .catch() handles it
 async function fetchLines(): Promise<Line[]> {
-  const res = await fetch("http://localhost:8000/lines");
+  const res = await fetch(`${API_URL}/lines`);
   if (!res.ok) {
     throw new Error("Bad response from server");
   }
@@ -30,7 +33,7 @@ async function fetchLines(): Promise<Line[]> {
 }
 
 async function fetchHistory(): Promise<DelayEvent[]> {
-  const res = await fetch("http://localhost:8000/history");
+  const res = await fetch(`${API_URL}/history`);
   if (!res.ok) {
     throw new Error("Bad response from server");
   }
@@ -138,3 +141,4 @@ export default function Home() {
     </main>
   );
 }
+//we are on the last part finish it htis wee and work on fixing the styling 
