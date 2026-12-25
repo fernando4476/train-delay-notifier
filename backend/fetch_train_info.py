@@ -12,6 +12,7 @@ STATUS_TRANSLATIONS = {
     "ダイヤ乱れ": "Schedule disrupted",
     "運転再開": "Service resumed",
     "運休": "Cancelled",
+    "一部見合わせ": "Partially suspended",
 }
 
 
